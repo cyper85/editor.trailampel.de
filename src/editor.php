@@ -168,7 +168,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!in_array($status, STATUS, true)) {
         $errors[] = 'Ungültiger Status.';
     }
-    if (mb_strlen($message) > MESSAGE_MAX_LENGTH) {
+    // Zeichen zählen ohne mbstring-Erweiterung; false bei ungültigem UTF-8
+    $message_length = preg_match_all('/./su', $message);
+    if ($message_length === false) {
+        $errors[] = 'Die Nachricht enthält ungültige Zeichen.';
+    } elseif ($message_length > MESSAGE_MAX_LENGTH) {
         $errors[] = 'Die Nachricht darf höchstens ' . MESSAGE_MAX_LENGTH . ' Zeichen lang sein.';
     }
     if ($last_checkup !== '' && !is_valid_date($last_checkup)) {

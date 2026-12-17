@@ -390,13 +390,13 @@ function with_login_attempts(callable $callback): mixed
 
 function login_locked(string $username): bool
 {
-    $key = mb_strtolower($username);
+    $key = strtolower($username);
     return with_login_attempts(fn(array &$attempts) => ($attempts[$key]['count'] ?? 0) >= LOGIN_MAX_FAILURES);
 }
 
 function login_failed(string $username): void
 {
-    $key = mb_strtolower($username);
+    $key = strtolower($username);
     with_login_attempts(function (array &$attempts) use ($key) {
         $attempts[$key] ??= ['count' => 0, 'since' => time()];
         $attempts[$key]['count']++;
@@ -405,7 +405,7 @@ function login_failed(string $username): void
 
 function login_succeeded(string $username): void
 {
-    $key = mb_strtolower($username);
+    $key = strtolower($username);
     with_login_attempts(function (array &$attempts) use ($key) {
         unset($attempts[$key]);
     });
